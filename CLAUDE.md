@@ -11,7 +11,8 @@ We are rebuilding from a prototype. The prototype was built for forming teams in
 - An employer sees only candidates who applied to their job. There is no search of all candidates.
 - Three games in version 1.
 - The avatar stays.
-- TypeScript, with a new clean codebase. Code moves over from the prototype piece by piece.
+- Frontend in TypeScript. Backend in Python with FastAPI, exposing a REST API.
+- A new clean codebase. Code moves over from the prototype piece by piece.
 
 **Working assumptions (confirm before building on them heavily)**
 - The three games are Think Outside the Box, The Missing Piece and Better Together.
@@ -20,7 +21,8 @@ We are rebuilding from a prototype. The prototype was built for forming teams in
 - React with Vite.
 
 **Open: ask, do not decide alone**
-- Backend language, framework, database and hosting
+- The matching algorithm (see "Matching")
+- Database, sign-in method and hosting
 - Which fields a job has, and which are hard requirements
 - What exactly an employer sees about a candidate
 - Whether the 8 perspectives stay or are replaced by another model
@@ -41,22 +43,28 @@ We are rebuilding from a prototype. The prototype was built for forming teams in
 ## Folder structure
 
 ```
-prototype/        original code, read-only reference
-src/
-  games/          one folder per game: screen, scoring, config
-  candidate/      sign-up, profile, browse, apply, track
-  employer/       jobs, applicants, fit explanation
-  matching/       fit calculation, no UI code
-  shared/         buttons, avatar, icons, base components
-  api/            calls to the server
+prototype/          original code, read-only reference
+frontend/src/
+  games/            one folder per game: screen and config
+  candidate/        sign-up, profile, browse, apply, track
+  employer/         jobs, applicants, fit explanation
+  shared/           buttons, avatar, icons, base components
+  api/              calls to the server, types generated from the API
+backend/
+  app/api/          REST endpoints, no calculations
+  app/scoring/      game actions in, skill and perspective scores out
+  app/matching/     fit calculation behind one function
+  app/config/       perspectives, skill mapping, weights
+  tests/
 ```
 
 ## Code rules
 
 - One component per file. Split a file that starts doing more than one job.
 - Clear names. No single-letter variables except in very short callbacks.
-- Scoring and matching are pure functions, separate from screens, and have tests.
-- Final scores are calculated on the server from the recorded game actions. Never trust a score sent by the browser.
+- Scoring and matching are pure Python functions in the backend, separate from the endpoints, and have tests.
+- The browser sends what the player did, never a score. Only the server calculates scores, so scoring is written once.
+- FastAPI describes the API. Generate the TypeScript types from that description instead of writing them by hand.
 - Perspectives, skill mapping and weights live in config, not inside functions, so the model can be replaced.
 - Save the config version with every score and match result.
 - Demo data stays in its own folder and is never mixed with logic.
@@ -82,26 +90,28 @@ All weights were set by hand. Nothing shows yet that these scores measure what t
 Known problems to fix when moving a game:
 - **Missing Piece:** the valid link between generator and breaker counts as wrong. The key is written `fuel|breaker`, but lookups sort it to `breaker|fuel`.
 - **Missing Piece:** the correct answer adds 20 points to Logical reasoning, while the intro says there are no right answers. Make the text and the scoring agree.
-- **Think Outside the Box:** doing nothing still scores about 34-40.
+- **All three games:** doing nothing still gives a score (Think Outside the Box 34-40, Missing Piece and Better Together 36-46). Set a minimum number of actions per game; below it, return "not measured" instead of a score.
 
-## Matching: proposed starting point
+## Matching: open research question
 
-Not final. A literature review on matching methods is in progress.
+The matching algorithm is **not chosen**. It is the subject of a literature review. Do not pick, implement or recommend a formula until the team records a decision here.
 
-1. Filter by hard requirements.
-2. For each remaining requirement: importance × how well the candidate meets it. Falling short costs more than exceeding.
-3. Keep separate sub-scores: skills and experience, interests, game profile.
-4. Return the reasons along with the score.
-5. Log employer choices and hiring outcomes from day one, so weights can be tuned later.
+Until then, build only the boundary around it:
+- `backend/app/matching/` exposes one function: candidate + job in, result out. The result has a score, reasons, and a list of what was not measured.
+- Use a clearly named placeholder behind that function, never shown to users as a real match.
+- Swapping the algorithm must not require changes in the screens or the API.
 
-Do not use machine learning in version 1. There is no hiring history to learn from. The score supports a person's decision and never rejects anyone automatically. Handle missing data openly: "not measured" is not zero.
+Limits that hold for any algorithm:
+- It supports a person's decision and never hides or rejects a candidate automatically.
+- "Not measured" is not zero.
+- There is no hiring history yet, so a method that needs past matches cannot be the first version.
 
 ## What to take from the prototype
 
 | Prototype file | What to do |
 |---|---|
 | `avatar.jsx`, `art.jsx`, `ui.jsx`, `shared.jsx` | Move with light changes. Skip art for removed games and badges |
-| `games/ThinkBox`, `MissingPiece`, `Together` | Move, and separate scoring from the screen |
+| `games/ThinkBox`, `MissingPiece`, `Together` | Move the screen to `frontend`. Rewrite the scoring in Python and have the game record player actions |
 | `emp.jsx`, `employee.jsx` | Split into one file per screen. Skip team screens and the old unused copies |
 | `mgr.jsx`, `manager.jsx` | Rewrite for jobs and applicants. Reuse the visual design only |
 | `store.jsx`, `hub.js` | Do not move. Use as a reference for actions and statuses |
@@ -110,11 +120,11 @@ Do not use machine learning in version 1. There is no hiring history to learn fr
 
 ## Build order
 
-1. Project skeleton with TypeScript, a dev server and tests.
-2. Think Outside the Box working from start to result, with scoring separate and tested.
+1. Skeleton: frontend with a dev server, a minimal FastAPI server with one health endpoint, the frontend calling it, tests on both sides, and one command that runs both. No database or sign-in yet.
+2. Think Outside the Box from start to result: the frontend records actions, the backend scores them, tests cover the scoring.
 3. The other two games.
 4. Candidate screens.
 5. Job creation and applicant list.
-6. Matching and explanations.
+6. Matching and explanations, only after the algorithm is chosen.
 
-Agree on the backend before step 4. Work in small steps, and stop for review after each one.
+Choose the database and sign-in method before step 4. Work in small steps, and stop for review after each one.
