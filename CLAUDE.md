@@ -23,6 +23,7 @@ We are rebuilding from a prototype. The prototype was built for forming teams in
 **Open: ask, do not decide alone**
 - The matching algorithm (see "Matching")
 - Database, sign-in method and hosting
+- Before going live: hosting must provide HTTPS, and http:// must redirect to https://.
 - Which fields a job has, and which are hard requirements
 - What exactly an employer sees about a candidate
 - Whether the 8 perspectives stay or are replaced by another model
