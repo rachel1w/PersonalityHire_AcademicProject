@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+dist-ssr/
 build/
 coverage/
 *.tsbuildinfo
@@ -12,6 +13,7 @@ coverage/
 .env
 .env.*
 !.env.example
+*.local
 *.pem
 *.key
 *.p12
@@ -19,6 +21,7 @@ secrets/
 .claude/settings.local.json
 
 # Logs
+logs/
 *.log
 npm-debug.log*
 
