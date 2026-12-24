@@ -1,6 +1,6 @@
 # Everything the server needs, plus tools used only during development.
 -r requirements.txt
 pytest==9.2.0      # runs the tests
-httpx==0.29.0      # lets FastAPI's test client send requests in tests
-ruff==0.17.8       # checks the Python code for mistakes
+httpx2==2.18.1     # lets FastAPI's test client send requests in tests
+ruff==0.17.7      # checks the Python code for mistakes
 pip-audit==2.10.1  # checks the libraries for known vulnerabilities
