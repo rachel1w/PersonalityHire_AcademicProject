@@ -70,6 +70,7 @@ backend/
 - Save the config version with every score and match result.
 - Demo data stays in its own folder and is never mixed with logic.
 - Do not add a library without saying why it is needed.
+- Install only library versions that have been public for at least 7 days, and pin exact versions. If the newest version is younger, use the latest one that is not.
 
 ## How scoring works in the prototype
 
