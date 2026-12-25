@@ -43,23 +43,21 @@ cd ..
 
 ## Run
 
-Use two terminals. Each keeps running until you press `Ctrl+C`.
+In the project root:
 
 ```
-cd backend
-.venv\Scripts\python -m uvicorn app.main:app --port 8000
-```
-
-```
-cd frontend
 npm run dev
 ```
 
+This starts the backend and the frontend together, and labels each output line `[backend]` or `[frontend]`. `Ctrl+C` stops both. Both servers are reachable only from your own computer.
+
 | Open in your browser | You should see |
 |---|---|
-| http://localhost:8000/api/health | `{"status":"ok"}`: the server is running |
-| http://localhost:8000/docs | the API documentation page, made by FastAPI |
-| http://localhost:5173 | "Personality Hire" and "The frontend is running." |
+| http://127.0.0.1:5173 | "Personality Hire", "The frontend is running." and **"Server: OK"** |
+| http://127.0.0.1:8000/api/health | `{"status":"ok"}`: the server is running |
+| http://127.0.0.1:8000/docs | the API documentation page, made by FastAPI |
+
+To run them separately instead, use two terminals: `.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` in `backend/`, and `npm run dev` in `frontend/`.
 
 ## Checks before you commit
 
@@ -74,12 +72,13 @@ In `backend/`:
 In `frontend/`:
 
 ```
+npm test
 npm audit
 npm run lint
 npm run build
 ```
 
-All six should finish without errors.
+All seven should finish without errors.
 
 ## Common problems
 
@@ -88,6 +87,9 @@ Type `npm.cmd` instead of `npm`, or allow scripts for your user once: `Set-Execu
 
 **`pip --version` shows a version older than 26.2.2.**
 Your Python is too old. Install Python 3.14.11 or newer, delete `backend/.venv`, and do the backend setup again.
+
+**`npm run dev` says "Port … is already in use".**
+Another dev server is still running. Stop it with `Ctrl+C` in its terminal, or close that terminal, and try again.
 
 **Git shows "warning: LF will be replaced by CRLF".**
 Harmless. Windows and Mac end lines differently, and Git converts them for you.
