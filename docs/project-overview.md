@@ -36,14 +36,17 @@ The prototype ran entirely in the browser and kept its data there. The new app h
 
 ## Build order: where we are
 
+The next steps build only what does not depend on an open decision.
+
 | Step | What | Status |
 |---|---|---|
 | 1 | Skeleton: website, server, connected and tested | **Done** |
-| **2** | **Think Outside the Box from start to result** | **Next** |
-| 3 | The other two games | |
-| 4 | Candidate screens | Needs the database and sign-in method chosen first |
-| 5 | Job creation and applicant list | |
-| 6 | Matching and explanations | Only after the matching method is chosen (literature review in progress) |
+| **2** | **Design foundation:** colors, fonts, spacing and base components, from the prototype | **Next** |
+| 3 | App shell: layout, header, navigation between a candidate area and an employer area | |
+| 4 | Avatar, from the prototype | Optional |
+| 5 | Candidate views with clearly marked demo data | Fields that depend on open decisions are placeholders |
+
+**After the open decisions are made together:** the three games with their scoring, job creation and the applicant list, and matching and explanations. The matching method is not chosen yet; a literature review is in progress.
 
 Step 1 built no features. It gives the next steps a tested base: the website runs, the server runs, they talk to each other (the page shows "Server: OK"), one command starts both, and the checks pass on both sides.
 

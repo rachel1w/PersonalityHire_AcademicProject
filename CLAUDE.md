@@ -124,11 +124,17 @@ Limits that hold for any algorithm:
 
 ## Build order
 
-1. Skeleton: frontend with a dev server, a minimal FastAPI server with one health endpoint, the frontend calling it, tests on both sides, and one command that runs both. No database or sign-in yet.
-2. Think Outside the Box from start to result: the frontend records actions, the backend scores them, tests cover the scoring.
-3. The other two games.
-4. Candidate screens.
-5. Job creation and applicant list.
-6. Matching and explanations, only after the algorithm is chosen.
+The next steps build only what does not depend on an open decision.
 
-Choose the database and sign-in method before step 4. Work in small steps, and stop for review after each one.
+1. Skeleton: frontend with a dev server, a minimal FastAPI server with one health endpoint, the frontend calling it, tests on both sides, and one command that runs both. No database or sign-in yet. **Done.**
+2. Design foundation: colors, fonts, spacing and the base components (buttons, cards, form fields, icons), moved from the prototype's CSS and `ui.jsx`.
+3. App shell: layout, header, and navigation between a candidate area and an employer area, with empty pages.
+4. Avatar (optional): the drawing component, moved from `avatar.jsx`.
+5. Candidate views with clearly marked demo data: sign-up form, profile, job list, my applications. Fields that depend on open decisions are placeholders.
+
+After the open decisions are made:
+- Think Outside the Box from start to result: the frontend records actions, the backend scores them, tests cover the scoring. Then the other two games.
+- Job creation and applicant list.
+- Matching and explanations, only after the algorithm is chosen.
+
+Choose the database and sign-in method before any screen uses real data. Work in small steps, and stop for review after each one.
