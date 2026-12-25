@@ -24,6 +24,7 @@ We are rebuilding from a prototype. The prototype was built for forming teams in
 - The matching algorithm (see "Matching")
 - Database, sign-in method and hosting
 - Before going live: hosting must provide HTTPS, and http:// must redirect to https://.
+- Before going live, check that the lock covers libraries that only install on Linux.
 - Which fields a job has, and which are hard requirements
 - What exactly an employer sees about a candidate
 - Whether the 8 perspectives stay or are replaced by another model
@@ -71,6 +72,7 @@ backend/
 - Demo data stays in its own folder and is never mixed with logic.
 - Do not add a library without saying why it is needed.
 - Install only library versions that have been public for at least 7 days, and pin exact versions. If the newest version is younger, use the latest one that is not.
+- When a library is added, updated or removed, update the lock file in the same commit.
 
 ## How scoring works in the prototype
 
