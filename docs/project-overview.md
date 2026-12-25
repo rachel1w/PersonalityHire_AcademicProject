@@ -2,7 +2,7 @@
 
 This file explains what we are building, how we are getting there, and what has been decided so far. To get the project running, see [README.md](../README.md). The binding rules and the list of open questions are in [CLAUDE.md](../CLAUDE.md).
 
-*Status: build step 1, written on 2026-12-25.*
+*Status: build step 1 is complete. Updated on 2026-12-25.*
 
 ## What we are building
 
@@ -38,14 +38,14 @@ The prototype ran entirely in the browser and kept its data there. The new app h
 
 | Step | What | Status |
 |---|---|---|
-| **1** | **Skeleton:** website, server, connected and tested | **In progress.** 1a (website) and 1b (server) are done. 1c (connecting them) is next. |
-| 2 | Think Outside the Box from start to result | Next |
+| 1 | Skeleton: website, server, connected and tested | **Done** |
+| **2** | **Think Outside the Box from start to result** | **Next** |
 | 3 | The other two games | |
 | 4 | Candidate screens | Needs the database and sign-in method chosen first |
 | 5 | Job creation and applicant list | |
 | 6 | Matching and explanations | Only after the matching method is chosen (literature review in progress) |
 
-Step 1 builds no features. It gives the next steps a tested base: the website runs, the server runs, they talk to each other, and the checks pass on both sides.
+Step 1 built no features. It gives the next steps a tested base: the website runs, the server runs, they talk to each other (the page shows "Server: OK"), one command starts both, and the checks pass on both sides.
 
 ## Decisions so far, and why
 
@@ -58,12 +58,14 @@ Step 1 builds no features. It gives the next steps a tested base: the website ru
 - **Frontend: TypeScript, React, Vite.** **Backend: Python with FastAPI.** React with Vite is still a working assumption, not final.
 - **Strict TypeScript**, so type mistakes stop the build instead of showing up later.
 - **Clean start:** we removed Vite's demo page, and we create folders only when they have real content.
+- **One command starts everything** (`npm run dev`), using a small script of our own instead of a library, so there are no extra libraries to keep checked.
 
 **Security and safety**
 - **Every library version is pinned exactly and locked**, including the libraries our libraries bring in. Everyone installs the same thing, and nothing changes by surprise.
 - **Only library versions at least 7 days old.** When a library's account is hijacked and a harmful version is published, it is usually caught and removed within days. Waiting avoids most of these cases.
-- **Python 3.14.11 or newer.** Older Python versions ship an older pip with known flaws, including CVE-2026-133949, so pip must be 26.2.2 or newer.
+- **Python 3.14.11 or newer, with pip 26.2.2 or newer.** Older Python versions ship an older pip: pip-audit found 6 known flaws in the pip that came with Python 3.13.0. We require 26.2.2 following the official advisory for CVE-2026-133949, in which pip shipped security certificates from a compromised certificate authority.
 - **Vulnerability checks on both sides** (`npm audit` and `pip-audit`) are part of every check run. Our Vite version was also checked against CVE-2026-140097: it is not affected.
+- **Dev servers are reachable only from your own computer** (`127.0.0.1`). A dev server is not built to face other people: CVE-2026-140097 let anyone on the same network run code on a developer's computer through an exposed Vite dev server.
 - **Before going live, the site must use HTTPS.**
 
 Open questions (database, hosting, job fields, what employers see, the matching method) are listed in [CLAUDE.md](../CLAUDE.md). We decide them together.
@@ -77,12 +79,13 @@ Exact versions are in `frontend/package.json`, `backend/requirements.txt`, `back
 | Tool | What it is and what it does | Notes |
 |---|---|---|
 | Node.js | A **JavaScript runtime**: runs JavaScript outside the browser. Vite and npm run on it. | |
-| npm | A **package manager** for JavaScript: installs the libraries listed in `package.json`, and runs the project's commands (`dev`, `build`, `lint`). | Comes with Node.js. |
+| npm | A **package manager** for JavaScript: installs the libraries listed in `package.json`, and runs the project's commands (`dev`, `build`, `lint`, `test`). | Comes with Node.js. |
 | React | A **UI library**: builds the website's screens from small reusable pieces called components. | Still a working assumption. The prototype uses it, so its screens can move over. |
 | TypeScript | A **programming language**: JavaScript with types. Its checker reads the code and finds many mistakes before it runs. | Strict mode is on. |
 | Vite | A **build tool and development server**. While you work, it serves the website on your computer and reloads it on every save. For release, it packs the code into a few files a browser can load. | |
 | @vitejs/plugin-react | A **plugin** (add-on) for Vite that lets it handle React files. | |
 | oxlint | A **linter**: reads the code and points out likely mistakes without running it (`npm run lint`). | Came with the Vite starter, in place of the more common ESLint. |
+| Vitest | A **testing framework** for the frontend, the frontend's pytest: finds the `*.test.ts` files, runs them, and reports which passed or failed (`npm test`). | Built to work with Vite, so it reuses the same setup. |
 
 **Backend**
 
@@ -111,13 +114,20 @@ Exact versions are in `frontend/package.json`, `backend/requirements.txt`, `back
 Personality_hire/
 ├── CLAUDE.md               project rules, decisions and open questions
 ├── README.md               how to install and run
+├── package.json            only the "npm run dev" command, no libraries
+├── scripts/dev.mjs         starts backend and frontend together
 ├── docs/                   explanations like this one
 ├── prototype/              the original prototype: read-only reference
 ├── frontend/               the website
 │   ├── src/
 │   │   ├── main.tsx        starts React and puts the app on the page
-│   │   └── App.tsx         the only screen so far
+│   │   ├── App.tsx         the only screen so far
+│   │   ├── ServerStatus.tsx  shows "Server: OK" or "Server: not reachable"
+│   │   └── api/
+│   │       ├── health.ts       asks the backend whether it is running
+│   │       └── health.test.ts  tests for health.ts
 │   ├── index.html          the page the browser opens first
+│   ├── vite.config.ts      Vite settings: the /api proxy, local-only address
 │   ├── package.json        frontend libraries and commands
 │   └── package-lock.json   lock file
 └── backend/                the server
