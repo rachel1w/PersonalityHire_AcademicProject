@@ -1,3 +1,5 @@
 # Libraries the server needs to run.
+# Exact versions of everything, including indirect libraries:
+-c constraints.txt
 fastapi==0.168.1
 uvicorn==0.58.0

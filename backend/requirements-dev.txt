@@ -1,4 +1,6 @@
 # Everything the server needs, plus tools used only during development.
+# Exact versions of everything, including indirect libraries:
+-c constraints.txt
 -r requirements.txt
 pytest==9.2.0      # runs the tests
 httpx2==2.18.1     # lets FastAPI's test client send requests in tests
